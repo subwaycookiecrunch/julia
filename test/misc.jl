@@ -1681,3 +1681,35 @@ end
         end
     end
 end
+
+# issue #60985
+let
+    function hquadrature(f, a, b)
+        s = 0.0
+        for i in 1:100
+            y = a + (b-a)*i/100
+            s += f(y)
+        end
+        return s, 0.0
+    end
+
+    function phi(m, x)
+        if m == 0
+            return 0.0
+        end
+        i, _ = hquadrature(0, x) do y
+            y = BigFloat(y)
+            x = BigFloat(x)
+            (x^2 - y^2)^(abs(m))*exp(y^2)
+        end
+        return Float64(exp(-x^2) * i)
+    end
+
+    for i in 1:1000
+        phi(1, 30.0)
+        if i % 100 == 0
+            GC.gc()
+        end
+    end
+    @test true
+end

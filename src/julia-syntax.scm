@@ -3555,7 +3555,10 @@
          (sig-fv (if methsig (free-vars methsig) '()))
          ;; make var-info records for vars introduced by this lambda
          (vi   (nconc
-                (map (lambda (decl) (make-var-info (decl-var decl)))
+                (map (lambda (decl)
+                       (let ((vi (make-var-info (decl-var decl))))
+                         (vinfo:set-asgn! vi #t)
+                         vi))
                      args)
                 (map make-var-info locl)))
          (capt-sp (filter (lambda (v) (or (and (memq v fv) (not (memq v new-sp)))
